@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spam Guard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Custom styles for dark mode and base variables, adapted from your globals.css */
+      :root {
+        --background: 0 0% 100%;
+        --foreground: 222.2 84% 4.9%;
+        --card: 0 0% 100%;
+        --card-foreground: 222.2 84% 4.9%;
+        --primary: 222.2 47.4% 11.2%;
+        --primary-foreground: 210 40% 98%;
+        --secondary: 210 40% 96.1%;
+        --secondary-foreground: 222.2 47.4% 11.2%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 210 40% 98%;
+        --border: 214.3 31.8% 91.4%;
+        --input: 214.3 31.8% 91.4%;
+        --ring: 222.2 84% 4.9%;
+        --radius: 0.5rem;
+      }
+
+      .dark {
+        --background: 222.2 84% 4.9%;
+        --foreground: 210 40% 98%;
+        --card: 222.2 84% 4.9%;
+        --card-foreground: 210 40% 98%;
+        --primary: 210 40% 98%;
+        --primary-foreground: 222.2 47.4% 11.2%;
+        --secondary: 217.2 32.6% 17.5%;
+        --secondary-foreground: 210 40% 98%;
+        --destructive: 0 62.8% 30.6%;
+        --destructive-foreground: 210 40% 98%;
+        --border: 217.2 32.6% 17.5%;
+        --input: 217.2 32.6% 17.5%;
+        --ring: 212.7 26.8% 83.9%;
+      }
+
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+        line-height: 1.5;
+      }
+
+      /* Custom styles for shadcn-like components */
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        border-radius: var(--radius);
+        font-size: 0.875rem; /* sm */
+        font-weight: 500; /* medium */
+        height: 2.5rem; /* h-10 */
+        padding: 0 1rem; /* px-4 py-2 */
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        background-color: hsl(var(--primary));
+        color: hsl(var(--primary-foreground));
+      }
+      .button:hover {
+        background-color: hsl(var(--primary) / 0.9);
+      }
+      .button.button-outline {
+        border: 1px solid hsl(var(--input));
+        background-color: transparent;
+        color: hsl(var(--foreground));
+      }
+      .button.button-outline:hover {
+        background-color: hsl(var(--accent));
+        color: hsl(var(--accent-foreground));
+      }
+      .button.button-destructive {
+        background-color: hsl(var(--destructive));
+        color: hsl(var(--destructive-foreground));
+      }
+      .button.button-destructive:hover {
+        background-color: hsl(var(--destructive) / 0.9);
+      }
+
+      .card {
+        border-radius: var(--radius);
+        border: 1px solid hsl(var(--border));
+        background-color: hsl(var(--card));
+        color: hsl(var(--card-foreground));
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      }
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+      }
+      .card-title {
+        font-size: 1.5rem; /* 2xl */
+        font-weight: 600; /* semibold */
+        line-height: 1.25;
+      }
+      .card-content {
+        padding: 1.5rem;
+        padding-top: 0;
+      }
+
+      .input {
+        display: flex;
+        height: 2.5rem; /* h-10 */
+        width: 100%;
+        border-radius: var(--radius);
+        border: 1px solid hsl(var(--input));
+        background-color: hsl(var(--background));
+        padding: 0.5rem 0.75rem; /* px-3 py-2 */
+        font-size: 0.875rem; /* sm */
+        ring-offset-color: hsl(var(--background));
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .input:focus-visible {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px hsl(var(--ring));
+      }
+      .input::placeholder {
+        color: hsl(var(--muted-foreground));
+      }
+
+      .textarea {
+        display: flex;
+        min-height: 5rem; /* min-h-[80px] */
+        width: 100%;
+        border-radius: var(--radius);
+        border: 1px solid hsl(var(--input));
+        background-color: hsl(var(--background));
+        padding: 0.5rem 0.75rem; /* px-3 py-2 */
+        font-size: 0.875rem; /* sm */
+        ring-offset-color: hsl(var(--background));
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .textarea:focus-visible {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px hsl(var(--ring));
+      }
+      .textarea::placeholder {
+        color: hsl(var(--muted-foreground));
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 9999px; /* full */
+        border: 1px solid transparent;
+        padding-left: 0.5rem; /* px-2.5 */
+        padding-right: 0.5rem; /* px-2.5 */
+        padding-top: 0.125rem; /* py-0.5 */
+        padding-bottom: 0.125rem; /* py-0.5 */
+        font-size: 0.75rem; /* text-xs */
+        font-weight: 600; /* semibold */
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        background-color: hsl(var(--primary));
+        color: hsl(var(--primary-foreground));
+      }
+      .badge.badge-destructive {
+        background-color: hsl(var(--destructive));
+        color: hsl(var(--destructive-foreground));
+      }
+      .badge.badge-secondary {
+        background-color: hsl(var(--secondary));
+        color: hsl(var(--secondary-foreground));
+      }
+
+      /* Accordion styles */
+      .accordion-item {
+        border-bottom: 1px solid hsl(var(--border));
+      }
+      .accordion-trigger {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 0;
+        font-weight: 500;
+        transition: all 0.2s ease-out;
+      }
+      .accordion-trigger:hover {
+        text-decoration: none;
+      }
+      .accordion-content {
+        overflow: hidden;
+        font-size: 0.875rem;
+        transition: all 0.2s ease-out;
+        height: 0; /* Hidden by default */
+      }
+      .accordion-content[data-state="open"] {
+        height: auto; /* Will be set by JS */
+      }
+      .accordion-content-text {
+        padding-bottom: 1rem;
+        padding-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body class="bg-background text-foreground">
+    <div id="app-root">
+      <!-- Authentication Page -->
+      <div id="auth-page" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 p-4">
+        <div class="card w-full max-w-md text-center shadow-xl">
+          <div class="card-header">
+            <h1 class="card-title text-4xl font-extrabold text-gray-900">Spam Guard</h1>
+          </div>
+          <div class="card-content space-y-6">
+            <p class="text-lg text-gray-700">
+              Enter your Gmail address to receive a verification email and connect your account.
+            </p>
+            <div class="space-y-4">
+              <input 
+                type="email" 
+                id="gmail-input" 
+                placeholder="Enter your Gmail address" 
+                class="input w-full text-center text-lg" 
+                required
+              />
+              <button id="connect-gmail-btn" class="button w-full py-3 text-lg bg-red-600 hover:bg-red-700 text-white transition-all duration-200">
+                <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-.904.732-1.636 1.636-1.636h.91L12 10.09l9.455-6.269h.909c.904 0 1.636.732 1.636 1.636z"/>
+                </svg>
+                Send Verification Email
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Page -->
+      <div id="dashboard-page" class="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-8 hidden">
+        <header class="flex flex-col sm:flex-row justify-between items-center mb-8 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-0">Spam Guard Dashboard</h1>
+          <button id="logout-btn" class="button button-outline text-red-600 border-red-600 hover:bg-red-50 dark:text-red-400 dark:border-red-400 dark:hover:bg-red-900">
+            Logout
+          </button>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          <div id="low-spam-emails-section"></div>
+          <div id="medium-spam-emails-section"></div>
+          <div id="high-spam-emails-section"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="card shadow-lg">
+            <div class="card-header flex flex-row items-center justify-between">
+              <h2 class="card-title text-2xl font-semibold">Your Emails</h2>
+              <button id="refresh-emails-btn" class="button flex items-center">
+                <svg class="lucide lucide-refresh-ccw mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                Refresh Emails
+              </button>
+            </div>
+            <div class="card-content space-y-4">
+              <input type="text" id="email-search-input" placeholder="Search emails by sender or subject..." class="input w-full mb-4" />
+              <div id="loading-emails-message" class="text-center text-gray-600 dark:text-gray-400 hidden">Loading emails...</div>
+              <p id="no-emails-message" class="text-center italic text-gray-600 dark:text-gray-400">Emails are categorized above based on spam risk.</p>
+            </div>
+          </div>
+
+          <div class="card shadow-lg">
+            <div class="card-header">
+              <h2 class="card-title text-2xl font-semibold">Test a Custom Email Message</h2>
+            </div>
+            <div class="card-content space-y-4">
+              <textarea id="manual-test-email-content" placeholder="Enter your email message here..." rows="6" class="textarea w-full"></textarea>
+              <button id="check-for-spam-btn" class="button w-full flex items-center">
+                <svg class="lucide lucide-send mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M15 15 22 2"/></svg>
+                Check for Spam
+              </button>
+              <div id="manual-test-result" class="hidden p-4 rounded-lg border-l-4">
+                <p class="font-semibold text-lg">Spam Probability:</p>
+                <span id="manual-test-badge" class="badge text-lg px-3 py-1"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verification Popup -->
+    <div id="verification-popup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4 text-center">
+        <div class="mb-4">
+          <svg class="w-16 h-16 mx-auto text-green-500" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold mb-2">Verification Email Sent!</h3>
+        <p class="text-gray-600 mb-4">
+          Please check your Gmail inbox and click the verification link to complete the setup.
+        </p>
+        <p class="text-sm text-gray-500 mb-4">
+          Email sent to: <span id="verification-email" class="font-semibold"></span>
+        </p>
+        <button id="close-popup-btn" class="button bg-gray-500 hover:bg-gray-600 text-white px-6 py-2">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // --- Global State ---
+      let isAuthenticated = false;
+      let emails = [];
+      let manualTestEmailContent = "";
+      let manualTestResult = null;
+      let loadingEmails = false;
+      let searchTerm = "";
+      const API_BASE = "http://127.0.0.1:5000";
+
+      // --- Check URL parameters for authentication success ---
+      const checkAuthFromURL = () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('auth') === 'success') {
+          isAuthenticated = true;
+          // Close verification popup if it's open
+          document.getElementById('verification-popup').classList.add('hidden');
+          // Clean URL
+          window.history.replaceState({}, document.title, window.location.pathname);
+          renderApp();
+          fetchAndClassifyEmails();
+        } else if (urlParams.get('auth') === 'error') {
+          const message = urlParams.get('message') || 'Authentication failed';
+          alert(`Authentication error: ${message}`);
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      };
+
+      // --- Gmail API Integration (No Mock Data) ---
+
+      // --- Utility Functions ---
+      const getSpamColorClass = (probability) => {
+        if (probability > 75) return "border-l-red-500 text-red-800 bg-red-50";
+        if (probability > 40) return "border-l-orange-500 text-orange-800 bg-orange-50";
+        return "border-l-green-500 text-green-800 bg-green-50";
+      };
+
+      const getSpamBadgeVariant = (probability) => {
+        if (probability > 75) return "badge-destructive";
+        if (probability > 40) return "badge-secondary";
+        return ""; // Default badge
+      };
+
+      // --- Render Functions ---
+      const renderApp = () => {
+        const authPage = document.getElementById("auth-page");
+        const dashboardPage = document.getElementById("dashboard-page");
+
+        if (isAuthenticated) {
+          authPage.classList.add("hidden");
+          dashboardPage.classList.remove("hidden");
+          renderDashboard();
+        } else {
+          authPage.classList.remove("hidden");
+          dashboardPage.classList.add("hidden");
+        }
+      };
+
+      const renderDashboard = () => {
+        const filteredEmails = emails.filter(email =>
+          email.sender.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          email.subject.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+
+        const lowSpamEmails = filteredEmails.filter(email => (email.spamProbability ?? 0) <= 40);
+        const mediumSpamEmails = filteredEmails.filter(email => (email.spamProbability ?? 0) > 40 && (email.spamProbability ?? 0) <= 75);
+        const highSpamEmails = filteredEmails.filter(email => (email.spamProbability ?? 0) > 75);
+
+        const renderEmailListSection = (title, emailsArray, borderColor, textColor, bgColor, targetElementId) => {
+          const targetElement = document.getElementById(targetElementId);
+          targetElement.innerHTML = `
+            <div class="card shadow-lg ${bgColor}">
+              <div class="card-header flex flex-row items-center justify-between">
+                <h2 class="card-title text-2xl font-semibold ${textColor}">${title}</h2>
+                <span class="badge text-sm ${textColor} bg-${borderColor.split('-')[2]}-200">${emailsArray.length} Emails</span>
+              </div>
+              <div class="card-content space-y-4">
+                ${emailsArray.length === 0 ? `
+                  <p class="text-center italic ${textColor}">No emails in this category.</p>
+                ` : `
+                  <div class="w-full">
+                    ${emailsArray.map(email => `
+                      <div class="accordion-item border-l-4 border-l-${borderColor.split('-')[2]}-500 ${email.read ? 'opacity-70 bg-gray-100 dark:bg-gray-700' : ''}">
+                        <button class="accordion-trigger flex justify-between items-center p-4 w-full text-left">
+                          <div class="flex flex-col items-start">
+                            <p class="font-semibold text-lg">${email.sender}</p>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">${email.subject}</p>
+                          </div>
+                          <span class="badge ${getSpamBadgeVariant(email.spamProbability ?? 0)}">
+                            ${email.spamProbability}% Spam
+                          </span>
+                        </button>
+                        <div class="accordion-content" data-state="closed">
+                          <div class="accordion-content-text p-4 pt-0 text-gray-600 dark:text-gray-400">
+                            <p>${email.content}</p>
+                            <button data-email-id="${email.id}" class="mark-as-read-btn button button-outline mt-4 flex items-center text-sm">
+                              <svg class="lucide lucide-check-circle mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                              Mark as Read
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          `;
+        };
+
+        renderEmailListSection(
+          "Low Spam Risk",
+          lowSpamEmails,
+          "green-500",
+          "text-green-800",
+          "bg-green-50 dark:bg-green-950",
+          "low-spam-emails-section"
+        );
+        renderEmailListSection(
+          "Medium Spam Risk",
+          mediumSpamEmails,
+          "orange-500",
+          "text-orange-800",
+          "bg-orange-50 dark:bg-orange-950",
+          "medium-spam-emails-section"
+        );
+        renderEmailListSection(
+          "High Spam Risk",
+          highSpamEmails,
+          "red-500",
+          "text-red-800",
+          "bg-red-50 dark:bg-red-950",
+          "high-spam-emails-section"
+        );
+
+        // Manual Test Area
+        const manualTestEmailContentEl = document.getElementById("manual-test-email-content");
+        const manualTestResultEl = document.getElementById("manual-test-result");
+        const manualTestBadgeEl = document.getElementById("manual-test-badge");
+
+        manualTestEmailContentEl.value = manualTestEmailContent;
+
+        if (manualTestResult !== null) {
+          manualTestResultEl.classList.remove("hidden");
+          manualTestResultEl.className = `p-4 rounded-lg border-l-4 ${getSpamColorClass(manualTestResult)}`;
+          manualTestBadgeEl.className = `badge text-lg px-3 py-1 ${getSpamBadgeVariant(manualTestResult)}`;
+          manualTestBadgeEl.textContent = `${manualTestResult}% likely to be spam`;
+        } else {
+          manualTestResultEl.classList.add("hidden");
+        }
+
+        // Loading state for emails
+        const loadingEmailsMessage = document.getElementById("loading-emails-message");
+        const noEmailsMessage = document.getElementById("no-emails-message");
+        const refreshEmailsBtn = document.getElementById("refresh-emails-btn");
+
+        if (loadingEmails) {
+          loadingEmailsMessage.classList.remove("hidden");
+          noEmailsMessage.classList.add("hidden");
+          refreshEmailsBtn.setAttribute("disabled", "true");
+          refreshEmailsBtn.innerHTML = `<svg class="lucide lucide-refresh-ccw mr-2 h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Refreshing...`;
+        } else {
+          loadingEmailsMessage.classList.add("hidden");
+          noEmailsMessage.classList.remove("hidden");
+          refreshEmailsBtn.removeAttribute("disabled");
+          refreshEmailsBtn.innerHTML = `<svg class="lucide lucide-refresh-ccw mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Refresh Emails`;
+        }
+
+        // Attach accordion and mark as read event listeners after rendering
+        attachAccordionListeners();
+        attachMarkAsReadListeners();
+      };
+
+      const fetchAndClassifyEmails = async () => {
+        loadingEmails = true;
+        renderDashboard();
+        
+        try {
+          const response = await fetch(`${API_BASE}/api/gmail/emails?max=20`);
+          const data = await response.json();
+          
+          if (data.success) {
+            emails = data.emails.map(email => ({
+              ...email,
+              spamProbability: Math.round((email.spam_probability || 0) * 100),
+              content: email.body || email.snippet,
+              read: false
+            }));
+          } else {
+            console.error('Failed to fetch emails:', data.error);
+            emails = [];
+          }
+        } catch (error) {
+          console.error('Error fetching emails:', error);
+          emails = [];
+        }
+        
+        loadingEmails = false;
+        renderDashboard();
+      };
+
+      const markEmailAsRead = async (emailId) => {
+        try {
+          const response = await fetch(`${API_BASE}/api/gmail/mark-read`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message_id: emailId })
+          });
+          
+          const data = await response.json();
+          if (data.success) {
+            const emailIndex = emails.findIndex(email => email.id === emailId);
+            if (emailIndex !== -1) {
+              emails[emailIndex].read = true;
+              renderDashboard();
+            }
+          }
+        } catch (error) {
+          console.error('Error marking as read:', error);
+        }
+      };
+
+      // --- Event Handlers ---
+      const handleConnectGmail = async () => {
+        const emailInput = document.getElementById('gmail-input');
+        const email = emailInput.value.trim();
+        
+        if (!email) {
+          alert('Please enter your Gmail address');
+          return;
+        }
+        
+        if (!email.endsWith('@gmail.com')) {
+          alert('Please use a Gmail address');
+          return;
+        }
+        
+        try {
+          // Send verification email
+          const response = await fetch(`${API_BASE}/api/send-verification`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            // Show verification popup
+            document.getElementById('verification-email').textContent = email;
+            document.getElementById('verification-popup').classList.remove('hidden');
+            
+            // For demo purposes, open the verification page in a new tab
+            if (data.demo_mode) {
+              const demoUrl = data.verification_url.replace('/verify/', '/demo-verification/');
+              window.open(demoUrl, '_blank');
+            }
+            
+            // Note: Authentication success will be handled by checkAuthFromURL() when user returns
+          } else {
+            alert(data.error || 'Failed to send verification email');
+          }
+        } catch (error) {
+          console.error('Verification error:', error);
+          alert('Error sending verification email. Please try again.');
+        }
+      };
+
+      const handleLogout = () => {
+        isAuthenticated = false;
+        emails = [];
+        manualTestEmailContent = "";
+        manualTestResult = null;
+        searchTerm = ""; // Reset search term on logout
+        renderApp();
+      };
+
+      const handleCheckForSpam = async () => {
+        const content = document.getElementById("manual-test-email-content").value;
+        manualTestEmailContent = content; // Update state
+        if (!content.trim()) {
+          manualTestResult = null;
+          return renderDashboard();
+        }
+
+        // Call backend for real probability
+        try {
+          const res = await fetch("http://127.0.0.1:5000/api/test-model", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: content })
+          });
+          if (!res.ok) throw new Error("Backend error");
+          const data = await res.json();
+          // Convert 0..1 to percentage 0..100
+          manualTestResult = Math.round((data.spam_probability ?? 0) * 100);
+        } catch (e) {
+          // Fallback to client heuristic if backend not running
+          manualTestResult = classifyEmail(content);
+        }
+        renderDashboard(); // Re-render dashboard to show result
+      };
+
+      const handleSearchInput = (e) => {
+        searchTerm = e.target.value;
+        renderDashboard(); // Re-render dashboard to show filtered results
+      };
+
+      const attachAccordionListeners = () => {
+        document.querySelectorAll(".accordion-trigger").forEach(trigger => {
+          trigger.onclick = (event) => {
+            const content = trigger.nextElementSibling; // The accordion-content div
+            const isOpen = content.getAttribute("data-state") === "open";
+
+            if (isOpen) {
+              content.style.height = content.scrollHeight + "px"; // Set explicit height before transition
+              requestAnimationFrame(() => {
+                content.style.height = "0";
+                content.setAttribute("data-state", "closed");
+              });
+            } else {
+              content.style.height = content.scrollHeight + "px";
+              content.setAttribute("data-state", "open");
+              content.addEventListener('transitionend', function handler() {
+                content.removeEventListener('transitionend', handler);
+                if (content.getAttribute("data-state") === "open") {
+                  content.style.height = "auto"; // Allow height to adjust if content changes
+                }
+              });
+            }
+          };
+        });
+      };
+
+      const attachMarkAsReadListeners = () => {
+        document.querySelectorAll(".mark-as-read-btn").forEach(button => {
+          button.onclick = (event) => {
+            const emailId = parseInt(button.dataset.emailId);
+            markEmailAsRead(emailId);
+          };
+        });
+      };
+
+      // --- Additional Event Handlers ---
+      const handleClosePopup = () => {
+        document.getElementById('verification-popup').classList.add('hidden');
+      };
+
+      // --- Initial Setup ---
+      document.addEventListener("DOMContentLoaded", () => {
+        // Check for authentication success from URL
+        checkAuthFromURL();
+        
+        // Attach event listeners
+        document.getElementById("connect-gmail-btn").addEventListener("click", handleConnectGmail);
+        document.getElementById("close-popup-btn").addEventListener("click", handleClosePopup);
+        document.getElementById("logout-btn").addEventListener("click", handleLogout);
+        document.getElementById("refresh-emails-btn").addEventListener("click", fetchAndClassifyEmails);
+        document.getElementById("check-for-spam-btn").addEventListener("click", handleCheckForSpam);
+        document.getElementById("manual-test-email-content").addEventListener("input", (e) => {
+          manualTestEmailContent = e.target.value;
+        });
+        document.getElementById("email-search-input").addEventListener("input", handleSearchInput); // New search input listener
+
+        renderApp(); // Initial render
+      });
+    </script>
+  </body>
+</html>
